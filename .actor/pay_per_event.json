@@ -1,0 +1,12 @@
+{
+  "domain-enriched": {
+    "eventTitle": "Domain enriched",
+    "eventDescription": "Charged once per company domain successfully enriched with contact details, tech stack, or company metadata. Zero charge on failed or unreachable domains.",
+    "eventPriceUsd": 0.005
+  },
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "One-time actor initialization charge.",
+    "eventPriceUsd": 0.00005
+  }
+}

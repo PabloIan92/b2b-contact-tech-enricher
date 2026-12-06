@@ -1,0 +1,64 @@
+{
+  "title": "B2B Website Contact, Email & Tech Stack Enricher Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Company Domains or Website URLs",
+      "type": "array",
+      "description": "List of company domains or URLs to enrich (e.g. 'stripe.com', 'https://linear.app'). Public business pages only.",
+      "editor": "stringList",
+      "prefill": [
+        "stripe.com",
+        "apify.com",
+        "linear.app"
+      ],
+      "default": [
+        "stripe.com",
+        "apify.com",
+        "linear.app"
+      ]
+    },
+    "maxPagesPerDomain": {
+      "title": "Max Pages per Domain",
+      "type": "integer",
+      "description": "Maximum number of pages to inspect per domain (homepage + discovered contact/about/legal pages).",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "includeTechStack": {
+      "title": "Detect Tech Stack (35+ tools)",
+      "type": "boolean",
+      "description": "Fingerprint CMS, frameworks, analytics, CRM, live chat, payment gateways, and CDN/hosting from public HTML and headers.",
+      "default": true
+    },
+    "includeDnsSignals": {
+      "title": "Detect Email Provider (DNS MX/SPF/DMARC)",
+      "type": "boolean",
+      "description": "Resolve public DNS MX and TXT records to detect Google Workspace, Microsoft 365, Zoho, Proton, SPF, and DMARC.",
+      "default": true
+    },
+    "roleBasedEmailsOnly": {
+      "title": "Role-Based Business Emails Only (GDPR-friendly)",
+      "type": "boolean",
+      "description": "When enabled, returns only role/department addresses (info@, sales@, hello@, support@, press@, contact@, etc.) and excludes individual names.",
+      "default": false
+    },
+    "respectRobotsTxt": {
+      "title": "Respect robots.txt",
+      "type": "boolean",
+      "description": "Check robots.txt before crawling subpages and skip disallowed paths.",
+      "default": true
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrency",
+      "type": "integer",
+      "description": "Maximum number of domains processed concurrently.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 15
+    }
+  },
+  "required": ["domains"]
+}
