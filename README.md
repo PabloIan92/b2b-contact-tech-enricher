@@ -1,46 +1,48 @@
 # B2B Website Contact, Email & Tech Stack Enricher
 
-Enrich company domains with publicly displayed business contacts, 35+ technology stack signals, JSON-LD company profiles, and DNS email-provider intelligence — in a single fast, browserless run.
+Stop chaining 3 separate enrichment tools or paying for slow headless browsers to qualify B2B leads. This browserless Apify Actor enriches company domains with publicly displayed business emails, normalized phone numbers, social links, JSON-LD company metadata, **42 tech stack fingerprints**, and public **DNS MX/SPF/DMARC** mail provider signals in under 60 seconds.
 
-Built for B2B lead generation, CRM enrichment, sales prospecting, and n8n/Make automation workflows.
+Built for **B2B growth teams, revops engineers, outbound agencies, CRM pipelines, and n8n/Make developers**.
 
-## What this Actor extracts
+[Run on Apify Store](https://apify.com/pabloian92/b2b-contact-tech-enricher) | [GitHub Source](https://github.com/PabloIan92/b2b-contact-tech-enricher)
 
-For every company domain or URL, this Actor crawls the homepage plus automatically discovered public contact, about, imprint, and legal pages (respecting `robots.txt` and strict SSRF protections) without launching a slow headless browser:
+## Quickstart (Copy-Paste in <60 Seconds)
 
-- **Public Business Emails:** Extracted from `mailto:` links, JSON-LD `Organization` blocks, and de-obfuscated public text, enriched with `type` (`role_business` vs `named_or_other`), `matchesDomain`, `confidence` score (0–99), `sourceMethod`, and exact `sourceUrl`. Includes optional `roleBasedEmailsOnly` mode for GDPR-friendly department outreach (`sales@`, `info@`, `hello@`, `support@`, `partners@`).
-- **Normalized Phone Numbers & Social Profiles:** E.164 phone normalization plus verified profile links for LinkedIn, X/Twitter, GitHub, Instagram, Facebook, YouTube, and TikTok.
-- **Company Metadata (JSON-LD + OpenGraph):** `companyName`, `legalName`, `description`, and physical `address` when published.
-- **35+ Tech Stack Fingerprints:** Detects E-commerce & CMS (Shopify, WooCommerce, WordPress, Webflow, Wix, Squarespace, Framer, Magento, BigCommerce), Frameworks (Next.js, Nuxt, Astro, React, Vue.js, Tailwind CSS), Analytics & Ads (GA4, GTM, Meta Pixel, TikTok Pixel, LinkedIn Insight, Segment, PostHog, Hotjar, Mixpanel, Plausible), CRM & Chat (HubSpot, Klaviyo, Mailchimp, Intercom, Zendesk, Crisp, Drift, Gorgias), Payments (Stripe, PayPal, Klarna), and CDN/Hosting (Cloudflare, Vercel, Netlify, AWS CloudFront, Fastly).
-- **Public DNS Mail Provider & Deliverability Signals:** Resolves public MX and TXT records to detect **Google Workspace**, **Microsoft 365**, **Zoho Mail**, **Proton Mail**, **Fastmail**, **Mimecast**, **Proofpoint**, plus **SPF** and **DMARC** configuration flags.
+Run synchronously via the Apify REST API (or click **Try for free** on the [Apify Actor page](https://apify.com/pabloian92/b2b-contact-tech-enricher)):
 
-## Why choose this Actor?
-
-- **2-in-1 enrichment:** Combines website contact extraction, tech-stack lookup, and DNS MX intelligence in one run instead of chaining 3 separate Actors.
-- **Browserless speed & low platform cost:** Pure Node.js HTTP + Cheerio + DNS means 5–10x lower compute consumption than Playwright/Puppeteer scrapers.
-- **Pay only for real results:** `$0.005` per successfully enriched domain (`$5` per 1,000 domains) + `$0.00005` Actor start. **Zero charge** on unreachable, invalid, or failed domains.
-
-## Input example
-
-```json
-{
-  "domains": [
-    "apify.com",
-    "stripe.com",
-    "linear.app"
-  ],
-  "maxPagesPerDomain": 4,
-  "includeTechStack": true,
-  "includeDnsSignals": true,
-  "roleBasedEmailsOnly": false,
-  "respectRobotsTxt": true,
-  "maxConcurrency": 5
-}
+```bash
+curl -X POST "https://api.apify.com/v2/acts/pabloian92~b2b-contact-tech-enricher/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domains": ["apify.com", "stripe.com", "linear.app"],
+    "maxPagesPerDomain": 4,
+    "includeTechStack": true,
+    "includeDnsSignals": true,
+    "roleBasedEmailsOnly": false,
+    "respectRobotsTxt": true
+  }'
 ```
 
-## Output example
+Or invoke directly via Apify CLI:
 
-Each enriched domain is saved as a structured item in the default Dataset, and a run-level KPI report is stored under `SUMMARY` in the default Key-Value Store.
+```bash
+apify call pabloian92/b2b-contact-tech-enricher --input='{"domains":["apify.com","linear.app"],"maxPagesPerDomain":3}'
+```
+
+## What This Actor Extracts
+
+For every company domain, the Actor fetches the homepage plus automatically discovered public contact, about, imprint, and legal pages using pure Node.js HTTP, Cheerio, and DNS lookups:
+
+- **Public Business Emails with Confidence Scores:** Extracts emails from `mailto:` links, JSON-LD `Organization` blocks, and de-obfuscated public text with `type` (`role_business` vs `named_or_other`), `matchesDomain`, `confidence` (0-99), `sourceMethod`, and `sourceUrl`. Set `roleBasedEmailsOnly: true` for department-only outreach (`sales@`, `info@`, `hello@`, `support@`, `partners@`).
+- **Normalized Phones & Verified Social Profiles:** E.164 phone normalization plus profile URLs for LinkedIn, X/Twitter, GitHub, Instagram, Facebook, YouTube, and TikTok.
+- **Company Metadata (JSON-LD + OpenGraph):** `companyName`, `legalName`, `description`, and physical `address` when published.
+- **42 Tech Stack Fingerprints:** Detects E-commerce & CMS (Shopify, WooCommerce, WordPress, Webflow, Wix, Squarespace, Framer, Magento, BigCommerce), Frameworks (Next.js, Nuxt, Astro, React, Vue.js, Tailwind CSS), Analytics & Ads (GA4, GTM, Meta Pixel, TikTok Pixel, LinkedIn Insight, Segment, PostHog, Hotjar, Mixpanel, Plausible), CRM & Chat (HubSpot, Klaviyo, Mailchimp, Intercom, Zendesk, Crisp, Drift, Gorgias), Payments (Stripe, PayPal, Klarna), and CDN/Hosting (Cloudflare, Vercel, Netlify, AWS CloudFront, Fastly).
+- **Public DNS Mail Provider & Deliverability Signals:** Resolves MX and TXT records to identify Google Workspace, Microsoft 365, Zoho Mail, Proton Mail, Fastmail, Mimecast, Proofpoint, plus `hasSpf` and `hasDmarc` booleans.
+- **Verified extraction core:** Covered by 7 automated unit tests (`npm test`) validating email extraction, confidence scoring, tech detection, DNS provider matching, and SSRF guards.
+
+## Sample Output
+
+Each domain emits one structured JSON record in the default Dataset, plus a run-level KPI report under `SUMMARY` in the Key-Value Store:
 
 ```json
 {
@@ -93,23 +95,30 @@ Each enriched domain is saved as a structured item in the default Dataset, and a
 }
 ```
 
-## Transparent Pay-Per-Event Pricing
+## Transparent Pay-Per-Event Pricing & ROI
 
-| Event | Price | Notes |
-| --- | --- | --- |
-| `domain-enriched` | `$0.005` (`$5 / 1,000 domains`) | Charged only when a domain returns real extracted data |
-| `apify-actor-start` | `$0.00005` | One-time run initialization |
+| Event | Price (USD) | Effective Rate | When Charged |
+| :--- | :---: | :---: | :--- |
+| `domain-enriched` | **$0.005** | $5.00 per 1,000 domains | Once per domain returning real extracted data |
+| `apify-actor-start` | **$0.00005** | One-time per run | Actor run initialization |
 
-## Automations (n8n, Make, Zapier & API)
+- **Manual vs. Automated ROI:** Manually checking 200 prospect websites for contact emails, tech stack, and mail provider takes ~6-10 hours of SDR research. This Actor enriches 200 domains in minutes for **$1.00** (`200 x $0.005`), replacing 3 separate SaaS enrichment tools in one run.
+- **Apify Free Tier:** Apify's free tier ($5/month platform credit) covers up to **990+ enriched domains per month**.
+- **Zero-charge guarantee on failures:** Unreachable, parked, invalid, or SSRF-blocked domains cost **$0**.
 
-Call via the Apify REST API or the official Apify node in **n8n** and **Make**:
+## Security, Zero-Credentials & Privacy
 
-```bash
-curl -X POST "https://api.apify.com/v2/acts/pabloian92~b2b-contact-tech-enricher/run-sync-get-dataset-items?token=YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"domains": ["apify.com", "linear.app"], "maxPagesPerDomain": 3}'
-```
+- **Zero-credentials & read-only:** Reads only publicly displayed business web pages and public DNS records. Requires no logins, cookies, or third-party enrichment API keys.
+- **Strict SSRF & `robots.txt` compliance:** Respects `robots.txt` by default (`respectRobotsTxt: true`) and validates DNS resolution against loopback, RFC1918 private networks, CGNAT, link-local, and cloud metadata endpoints.
+- **Stateless & no data stored externally:** All output is written exclusively to your own Apify Dataset and Key-Value Store. Use extracted business contacts responsibly in compliance with GDPR, CCPA, and CAN-SPAM.
 
-## Public Data & Compliance
+## FAQ & Limitations
 
-This Actor reads only publicly accessible business web pages and public DNS records. It never bypasses logins, paywalls, or CAPTCHAs, respects `robots.txt` when enabled, and enforces strict private-IP SSRF protection. Use extracted business contacts responsibly in compliance with GDPR, CCPA, and CAN-SPAM.
+### Does this Actor guess personal emails or bypass logins?
+No. It extracts only emails publicly published on the company's website (such as `mailto:` links, contact pages, and JSON-LD blocks). It never guesses unverified personal addresses or bypasses authentication/CAPTCHAs.
+
+### How does it handle JavaScript-only single-page sites or strict bot walls?
+Because it is browserless (pure HTTP + Cheerio for speed and low compute cost), sites that render all contact details purely via client-side JavaScript or block non-browser traffic with anti-bot challenges may return only DNS signals and basic HTML metadata.
+
+### How fast can I enrich a batch of domains and connect it to n8n or Make?
+Set `maxConcurrency` (default `5`) and call the synchronous REST endpoint above or use the official Apify node in n8n/Make. Typical runs finish in seconds per batch and output flat JSON ready for HubSpot, Airtable, or Google Sheets.
